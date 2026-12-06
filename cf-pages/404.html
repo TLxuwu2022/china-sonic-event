@@ -7,12 +7,38 @@
 <meta name="theme-color" content="#7b9ec9">
 <title>中国索尼克线下活动情报</title>
 <link rel="icon" href="/pictures/favicon.ico" sizes="any">
-<meta http-equiv="refresh" content="0; url=/events/main.html">
-<style>html,body{background-color:#7b9ec9;margin:0}</style>
+<style>
+	html, body { background-color: #7b9ec9; margin: 0; height: 100%; }
+	.jump {
+		display: flex; flex-direction: column;
+		align-items: center; justify-content: center;
+		height: 100%;
+		font: 16px/1.7 "Microsoft YaHei", "PingFang SC", sans-serif;
+		color: #00103b;
+	}
+	.jump img {
+		width: 110px; height: auto; margin-bottom: 16px;
+		animation: hop .75s ease-in-out infinite;
+	}
+	@keyframes hop {
+		0%, 100% { transform: translateY(0) rotate(-5deg); }
+		50%      { transform: translateY(-16px) rotate(5deg); }
+	}
+	.jump p { margin: 0 0 6px; }
+	.jump a { color: #052881; }
+	@media (prefers-reduced-motion: reduce) {
+		.jump img { animation: none; }
+	}
+</style>
 </head>
 <body>
-<p style="font:16px/1.6 sans-serif;color:#00103b;text-align:center;margin-top:40vh">
-正在跳转…<a href="/events/main.html">如未跳转请点这里</a>
-</p>
+<div class="jump">
+	<img src="/pictures/sonic.png" alt="">
+	<p>正在跳转…</p>
+	<p><a href="/events/main.html">如未跳转请点这里</a></p>
+</div>
+<script>
+	setTimeout(function () { location.replace("/events/main.html"); }, 1100);
+</script>
 </body>
 </html>
