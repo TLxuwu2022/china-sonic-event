@@ -362,7 +362,7 @@ body > .endpage{ flex: none; }
 		flex-direction: row;   /* 横向排列 */
 		justify-content: center;
 		align-items: center;
-		gap: 20px;             /* 两个按钮之间的间距 */
+		gap: 40px;             /* 两个按钮之间的间距 */
 		margin: 12px auto 0;
 		padding: 0 10px;
 	}
