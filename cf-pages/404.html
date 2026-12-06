@@ -78,8 +78,9 @@
 <script>
 	setTimeout(function () {
 		document.body.classList.add("is-done");
+		document.cookie = "sonicFresh=1; path=/; max-age=60; SameSite=Lax";
 
-		setTimeout(function () { location.replace("/events/main.html?from=loading"); }, 380);
+		setTimeout(function () { location.replace("/events/main"); }, 380);
 	}, 1000);
 </script>
 </body>

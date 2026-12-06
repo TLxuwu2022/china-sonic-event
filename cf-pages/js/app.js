@@ -558,12 +558,10 @@
   setTimeout(markReady, 1500);
 
   /* 只有从加载页进来时，页头才渐显；站内互相切换、刷新、直接打开都不动。
-     加载页跳转时带上 ?from=loading，这里认出后立刻把参数从地址栏抹掉。 */
-  if (/[?&]from=loading(?:&|$)/.test(location.search)) {
+     加载页会种一个短命 cookie，这里读到就清掉，保证只在第一次生效。 */
+  if (/(?:^|;\s*)sonicFresh=1(?:;|$)/.test(document.cookie)) {
     document.body.classList.add("head-in");
-    if (window.history && history.replaceState) {
-      history.replaceState(null, "", location.pathname + location.hash);
-    }
+    document.cookie = "sonicFresh=; path=/; max-age=0; SameSite=Lax";
   }
 
   if (document.readyState === "loading") {
