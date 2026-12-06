@@ -557,14 +557,14 @@
   }
   setTimeout(markReady, 1500);
 
-  /* 只有从加载页进来时，页头才渐显；站内互相切换时不动。
-     加载页会先写一个 sessionStorage 标记，这里读完就清掉。 */
-  try {
-    if (window.sessionStorage && sessionStorage.getItem("sonicFresh") === "1") {
-      sessionStorage.removeItem("sonicFresh");
-      document.body.classList.add("head-in");
+  /* 只有从加载页进来时，页头才渐显；站内互相切换、刷新、直接打开都不动。
+     加载页跳转时带上 ?from=loading，这里认出后立刻把参数从地址栏抹掉。 */
+  if (/[?&]from=loading(?:&|$)/.test(location.search)) {
+    document.body.classList.add("head-in");
+    if (window.history && history.replaceState) {
+      history.replaceState(null, "", location.pathname + location.hash);
     }
-  } catch (e) { /* 隐私模式下 sessionStorage 不可用，忽略即可 */ }
+  }
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
