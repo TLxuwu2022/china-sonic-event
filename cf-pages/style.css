@@ -319,28 +319,43 @@ body > .endpage{ flex: none; }
 	}
 }
 
-/* 手机：两个按钮缩小保留，卡片避开它们 */
+/* 手机：按钮改成横排，排在搜索栏正下方、与页头等距 */
 @media (max-width: 720px){
 	/* 页头放大：标题图原本是 HTML 上的 width=60%，窄屏下显得太小 */
 	.title{
 		padding: 0 8px;
+		order: 1;
 	}
 	.title img{
 		width: 90%;
 	}
 
+	/* 用 order 把按钮挪到筛选栏之后 */
+	.head-filter{ order: 2; }
+
 	.side-buttons{
-		left: 6px;
-		top: max(50%, 190px);
-		gap: clamp(12px, calc(100vh - 500px), 26px);
+		position: static;      /* 取消原来的左侧固定定位 */
+		transform: none;
+		left: auto;
+		top: auto;
+		order: 3;
+		flex-direction: row;   /* 横向排列 */
+		justify-content: center;
+		align-items: center;
+		gap: 10px;
+		margin: 12px auto 0;
+		padding: 0 10px;
 	}
 	.side-buttons a img{
-		width: 46px;
-		height: auto;
+		width: auto;
+		height: 42px;          /* 横版按钮按高度控制 */
 	}
 
+	#event-list{ order: 4; }
+	.endpage{ order: 5; }
+
 	.main{
-		margin: 14px 14px 14px 64px;
+		margin: 12px 14px;
 		padding: 12px;
 		border-width: 3px;
 	}
@@ -359,7 +374,7 @@ body > .endpage{ flex: none; }
 	.head-filter{
 		width: auto;
 		max-width: none;
-		margin: 12px 14px 0 64px;
+		margin: 12px 14px 0;
 		gap: 8px;
 		padding: 10px 12px;
 	}
