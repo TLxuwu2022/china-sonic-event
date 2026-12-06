@@ -47,15 +47,23 @@ Write-Host "    已更新 5 个文件"
 
 Write-Host "4/4 提交并推送 …" -ForegroundColor Cyan
 & $git -C $root add -A
+$changes = (& $git -C $root status --porcelain 2>&1)
+if (-not $changes) {
+    Write-Host "    没有内容变化，跳过提交" -ForegroundColor Yellow
+    Write-Host ""
+    Write-Host "完成（数据已是最新）" -ForegroundColor Green
+    exit 0
+}
+
 $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
-& $git -C $root commit -m "update $stamp" 2>&1 | Select-Object -First 3
+& $git -C $root commit -m "update $stamp" 2>&1 | Select-Object -First 2
+
 $hasRemote = (& $git -C $root remote 2>&1)
 if ($hasRemote) {
-    & $git -C $root push 2>&1 | Select-Object -Last 3
+    & $git -C $root push 2>&1 | Select-Object -Last 2
     Write-Host ""
     Write-Host "已推送，Cloudflare Pages 会自动部署" -ForegroundColor Green
 } else {
     Write-Host ""
     Write-Host "还没配置远程仓库，改动已提交到本地" -ForegroundColor Yellow
-    Write-Host "配置方法：git remote add origin <仓库地址>" -ForegroundColor Yellow
 }
