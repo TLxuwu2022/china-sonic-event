@@ -143,9 +143,16 @@ body{
 	z-index: 999;         /* 确保在最上层 */
 }
 .side-buttons a img {
-	width: 80px;          /* 尺寸固定，不随窗口缩小 */
-	height: auto;
 	transition: transform 0.2s; /* 悬停动画 */
+}
+
+/* 宽屏用竖版按钮，手机用横版，按断点切换 */
+.side-buttons .btn-v img{
+	width: 80px;
+	height: auto;
+}
+.side-buttons .btn-h{
+	display: none;
 }
 
 /* 正文里的链接沿用浏览器默认样式，只补充悬停反馈 */
@@ -346,7 +353,9 @@ body > .endpage{ flex: none; }
 		margin: 12px auto 0;
 		padding: 0 10px;
 	}
-	.side-buttons a img{
+	.side-buttons .btn-v{ display: none; }
+	.side-buttons .btn-h{ display: block; }
+	.side-buttons .btn-h img{
 		width: auto;
 		height: 42px;          /* 横版按钮按高度控制 */
 	}
