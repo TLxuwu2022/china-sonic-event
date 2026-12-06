@@ -327,6 +327,7 @@ const EVENTS = [
     "end": ""
   },
   {
+    "id": "ev-094b07c1",
     "title": "北京SEGA Only",
     "series": "同人展",
     "start": "2025-07-20",
@@ -341,7 +342,21 @@ const EVENTS = [
     "stage": "confirmed",
     "category": "fan",
     "hidden": false,
-    "id": "ev-094b07c1",
+    "end": ""
+  },
+  {
+    "title": "测试",
+    "start": "123132-12-23",
+    "city": "123",
+    "venue": "",
+    "desc": "",
+    "image": "",
+    "tags": [],
+    "links": [],
+    "stage": "confirmed",
+    "category": "official",
+    "hidden": false,
+    "id": "ev-6a11f6bd",
     "end": ""
   }
 ];
