@@ -35,15 +35,8 @@ Write-Host "1/4 同步 events.json -> events.js …" -ForegroundColor Cyan
 Write-Host "2/4 打包分享版 …" -ForegroundColor Cyan
 & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "tools\build-standalone.ps1") | Select-Object -Last 2
 
-Write-Host "3/4 更新 cf-pages …" -ForegroundColor Cyan
-$dist = Join-Path $root "cf-pages"
-if (-not (Test-Path -LiteralPath $dist)) { New-Item -ItemType Directory -Path $dist | Out-Null }
-foreach ($f in @("main.html", "future.html", "history.html")) {
-    Copy-Item (Join-Path $root "standalone\$f") (Join-Path $dist $f) -Force
-}
-Copy-Item (Join-Path $root "standalone\main.html") (Join-Path $dist "index.html") -Force
-Copy-Item (Join-Path $root "standalone\main.html") (Join-Path $dist "404.html") -Force
-Write-Host "    已更新 5 个文件"
+Write-Host "3/4 生成 cf-pages（完整站点，图片独立）…" -ForegroundColor Cyan
+& "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "tools\build-cf-pages.ps1") 2>&1 | Select-Object -Last 2
 
 Write-Host "4/4 提交并推送 …" -ForegroundColor Cyan
 & $git -C $root add -A

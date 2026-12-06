@@ -20,6 +20,9 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
+# 本地生成的单文件分享版（体积大，按需重新生成）
+standalone/
+
 # 临时文件
 *.tmp
 *.zip
