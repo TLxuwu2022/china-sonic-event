@@ -21,15 +21,28 @@ html{
 body{
 	display: flex;
 	flex-direction: column;
-	background-color: #7b9ec9;              /* 图片加载前的兜底色 */
+	background-color: transparent;           /* 底色由 html 铺 */
+	margin: 0;
+	padding: 0;
+	min-height: 100vh;
+}
+
+/* 背景图放在一个固定定位的图层里：
+   它只跟着视口走，不会被页面高度拉长，也不会随内容滚动。
+   （直接给 body 设 background 时，长页面会把 cover 撑开，手机上尤其明显） */
+body::before{
+	content: "";
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
 	background-image: url("pictures/bg-page.jpg");
 	background-size: cover;
 	background-position: center center;
 	background-repeat: no-repeat;
-	background-attachment: fixed;           /* 滚动时背景不动 */
-	margin: 0;
-	padding: 0;
-	min-height: 100vh;
+	z-index: -1;
+	pointer-events: none;
 }
 
 /* 内容较少时让页脚留在视口底部；有内容时位置与原版一致 */
@@ -420,10 +433,6 @@ body.is-ready .endpage{
 	transition: opacity .45s ease-out;
 }
 
-@media (max-width: 720px){
-	/* iOS 对 fixed 背景支持不好，会拉伸或卡顿，手机端改成随页面滚动 */
-	body{ background-attachment: scroll; }
-}
 
 @media (prefers-reduced-motion: reduce){
 	.main,
