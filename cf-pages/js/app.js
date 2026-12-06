@@ -226,7 +226,7 @@
        absolute 定位，不参与布局 */
     var stamp = "";
     if (statusOf(ev) === "past") {
-      var stampSrc = IMG_ROOT + "pictures/新建画布1.png";
+      var stampSrc = IMG_ROOT + "pictures/pic-6cbcf729.png";
       stamp = '<img class="stamp" src="' + stampSrc +
         '" alt="" onerror="this.style.display=\'none\'">';
     }
