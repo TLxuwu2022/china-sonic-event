@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.request
 from http.server import SimpleHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 from urllib.parse import urlparse
@@ -203,6 +204,144 @@ def token_user(cfg, token):
     if not hmac.compare_digest(parts[1], want):
         return None
     return username
+
+
+# ---------------------------------------------------------------- 发布到 GitHub
+
+PUBLISH_JSON = os.path.join(MANAGE_DIR, "publish.json")
+
+BINARY_EXT = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico", ".woff", ".woff2", ".ttf")
+
+
+def read_publish_config():
+    if not os.path.exists(PUBLISH_JSON):
+        return None
+    try:
+        with open(PUBLISH_JSON, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+        if cfg.get("token") and cfg.get("owner") and cfg.get("repo"):
+            return cfg
+    except Exception as exc:
+        print(f"[warn] publish.json 读取失败：{exc}")
+    return None
+
+
+def save_publish_config(cfg):
+    with open(PUBLISH_JSON + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+    os.replace(PUBLISH_JSON + ".tmp", PUBLISH_JSON)
+
+
+def github_api(cfg, path, method="GET", data=None):
+    body = json.dumps(data).encode() if data is not None else None
+    req = urllib.request.Request(
+        "https://api.github.com" + path,
+        data=body,
+        method=method,
+        headers={
+            "Authorization": "Bearer " + cfg["token"],
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "sonic-panel",
+            "Content-Type": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.load(resp)
+
+
+PAGES_INDEX = """<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#7b9ec9">
+<title>中国索尼克线下活动情报</title>
+<link rel="icon" href="/pictures/favicon.ico" sizes="any">
+<meta http-equiv="refresh" content="0; url=/events/main.html">
+<style>html,body{background-color:#7b9ec9;margin:0}</style>
+</head>
+<body>
+<p style="font:16px/1.6 sans-serif;color:#00103b;text-align:center;margin-top:40vh">
+正在跳转…<a href="/events/main.html">如未跳转请点这里</a>
+</p>
+</body>
+</html>
+"""
+
+
+def collect_pages_files():
+    """把站点整理成 cf-pages 的文件清单：{相对路径: 二进制内容}"""
+    files = {}
+
+    events_dir = os.path.join(SITE_ROOT, "events")
+    for name in sorted(os.listdir(events_dir)):
+        if name.endswith(".html"):
+            with open(os.path.join(events_dir, name), "rb") as f:
+                files["events/" + name] = f.read()
+
+    for rel, src in (
+        ("js/app.js", os.path.join(SITE_ROOT, "js", "app.js")),
+        ("style.css", os.path.join(SITE_ROOT, "style.css")),
+        ("data/events.js", os.path.join(SITE_ROOT, "data", "events.js")),
+    ):
+        with open(src, "rb") as f:
+            files[rel] = f.read()
+
+    pic_dir = os.path.join(SITE_ROOT, "pictures")
+    for name in sorted(os.listdir(pic_dir)):
+        full = os.path.join(pic_dir, name)
+        if os.path.isfile(full):
+            with open(full, "rb") as f:
+                files["pictures/" + name] = f.read()
+
+    index = PAGES_INDEX.encode("utf-8")
+    files["index.html"] = index
+    files["404.html"] = index
+    return files
+
+
+def publish_site(cfg):
+    """用 GitHub Trees API 一次性提交整个 cf-pages 目录。"""
+    owner = cfg["owner"]
+    repo = cfg["repo"]
+    branch = cfg.get("branch") or "main"
+
+    files = collect_pages_files()
+
+    ref = github_api(cfg, f"/repos/{owner}/{repo}/git/ref/heads/{branch}")
+    head_sha = ref["object"]["sha"]
+    head_commit = github_api(cfg, f"/repos/{owner}/{repo}/git/commits/{head_sha}")
+    base_tree = head_commit["tree"]["sha"]
+
+    tree = []
+    for rel, raw in files.items():
+        item = {"path": "cf-pages/" + rel, "mode": "100644", "type": "blob"}
+        if rel.lower().endswith(BINARY_EXT):
+            item["content"] = base64.b64encode(raw).decode()
+            item["encoding"] = "base64"
+        else:
+            item["content"] = raw.decode("utf-8", "replace")
+        tree.append(item)
+
+    new_tree = github_api(cfg, f"/repos/{owner}/{repo}/git/trees", "POST", {
+        "base_tree": base_tree,
+        "tree": tree,
+    })
+
+    stamp = time.strftime("%Y-%m-%d %H:%M")
+    new_commit = github_api(cfg, f"/repos/{owner}/{repo}/git/commits", "POST", {
+        "message": f"publish from admin panel {stamp}",
+        "tree": new_tree["sha"],
+        "parents": [head_sha],
+    })
+
+    github_api(cfg, f"/repos/{owner}/{repo}/git/refs/heads/{branch}", "PATCH", {
+        "sha": new_commit["sha"],
+        "force": False,
+    })
+
+    return {"files": len(files), "sha": new_commit["sha"][:7]}
 
 
 # ---------------------------------------------------------------- 修改记录
@@ -678,6 +817,11 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             self.handle_restore(payload)
             return
+        if path == "/api/publish":
+            if not self.require_superadmin():
+                return
+            self.handle_publish(payload)
+            return
         if path == "/api/approve":
             if not self.require_superadmin():
                 return
@@ -800,6 +944,29 @@ class Handler(SimpleHTTPRequestHandler):
         save_config(CONFIG)
         audit(username, self.client_ip(), "修改密码", "")
         self.json_reply(200, {"ok": True})
+
+    def handle_publish(self, payload):
+        """把当前站点提交到 GitHub，Cloudflare Pages 会自动部署。"""
+        cfg = read_publish_config()
+        if not cfg:
+            self.json_reply(400, {
+                "ok": False,
+                "error": "还没配置发布信息（manage/publish.json）",
+            })
+            return
+        try:
+            result = publish_site(cfg)
+        except Exception as exc:
+            print(f"[publish] 失败：{exc}")
+            self.json_reply(500, {"ok": False, "error": f"发布失败：{exc}"})
+            return
+        audit(self.current_user(), self.client_ip(), "发布到线上",
+              f"{result['files']} 个文件 {result['sha']}")
+        self.json_reply(200, {
+            "ok": True,
+            "files": result["files"],
+            "sha": result["sha"],
+        })
 
     def handle_approve(self, payload):
         username = str((payload or {}).get("username") or "").strip()

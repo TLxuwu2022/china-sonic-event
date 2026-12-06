@@ -69,18 +69,18 @@ foreach ($name in $pages) {
 
     $html = [IO.File]::ReadAllText((Join-Path $root "events\$name"))
 
-    $html = $html.Replace('<link rel="stylesheet" href="../style.css">', "<style>`n$cssText`n</style>")
-    $html = $html.Replace('<script src="../data/events.js"></script>', "<script>`n$eventsInline`n</script>")
-    $html = $html.Replace('<script src="../js/app.js"></script>', "<script>`n$appText`n</script>")
+    $html = $html.Replace('<link rel="stylesheet" href="/style.css">', "<style>`n$cssText`n</style>")
+    $html = $html.Replace('<script src="/data/events.js"></script>', "<script>`n$eventsInline`n</script>")
+    $html = $html.Replace('<script src="/js/app.js"></script>', "<script>`n$appText`n</script>")
 
-    $html = $html.Replace('../pictures/title.png', $titleUri)
-    $html = $html.Replace('../pictures/button1.png', $button1Uri)
-    $html = $html.Replace('../pictures/button2.png', $button2Uri)
-$html = $html.Replace('../pictures/button3.png', $button3Uri)
-    $html = $html.Replace('../pictures/favicon.ico', $faviconUri)
+    $html = $html.Replace('/pictures/title.png', $titleUri)
+    $html = $html.Replace('/pictures/button1.png', $button1Uri)
+    $html = $html.Replace('/pictures/button2.png', $button2Uri)
+$html = $html.Replace('/pictures/button3.png', $button3Uri)
+    $html = $html.Replace('/pictures/favicon.ico', $faviconUri)
 
     # 单文件版与页面平级，站点根前缀去掉
-    $html = $html.Replace('window.SITE_ROOT = "../"', 'window.SITE_ROOT = ""')
+    $html = $html.Replace('window.SITE_ROOT = "/"', 'window.SITE_ROOT = ""')
 
     # 分享版没有后台，去掉页脚里的编辑入口
     $html = $html.Replace('<a class="admin-link" href="../manage/menu.html">编辑登录</a>', '')
