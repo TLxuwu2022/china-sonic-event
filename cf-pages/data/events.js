@@ -343,20 +343,5 @@ const EVENTS = [
     "category": "fan",
     "hidden": false,
     "end": ""
-  },
-  {
-    "title": "测试2",
-    "start": "1234-05-06",
-    "city": "123",
-    "venue": "",
-    "desc": "",
-    "image": "pictures/B807F67D9D2AC13ABFBF4FD97DB083D1-b17a.gif",
-    "tags": [],
-    "links": [],
-    "stage": "confirmed",
-    "category": "official",
-    "hidden": false,
-    "id": "ev-a8ed1464",
-    "end": ""
   }
 ];
