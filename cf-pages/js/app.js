@@ -557,11 +557,14 @@
   }
   setTimeout(markReady, 1500);
 
-  /* 只有从加载页进来时，页头才渐显；站内互相切换、刷新、直接打开都不动。
-     加载页跳转时带上 #fresh，这里认出后立刻把 hash 抹掉。
-     （用 hash 而不是 ?query，因为重定向时 hash 一定跟着走） */
-  if (location.hash === "#fresh") {
+  /* 从加载页进来时页头渐显。
+     真正的判断在页面 <head> 里的内联脚本已经做过了（早于渲染，避免闪一下），
+     这里只是兜底：万一内联脚本没执行，也能补上。 */
+  if (document.documentElement.classList.contains("head-in")) {
     document.body.classList.add("head-in");
+  } else if (location.hash === "#fresh") {
+    document.body.classList.add("head-in");
+    document.documentElement.classList.add("head-in");
     if (window.history && history.replaceState) {
       history.replaceState(null, "", location.pathname + location.search);
     }

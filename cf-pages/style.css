@@ -412,7 +412,7 @@ body > .endpage{ flex: none; }
 
 /* 只有从加载页进来时才让页头渐显（body.head-in 由 js/app.js 加上）；
    站内页面互相切换时页头保持不动 */
-body.head-in .title{
+html.head-in .title{
 	animation: headIn .55s ease-out both;
 }
 
