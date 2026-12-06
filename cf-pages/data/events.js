@@ -343,20 +343,5 @@ const EVENTS = [
     "category": "fan",
     "hidden": false,
     "end": ""
-  },
-  {
-    "title": "测试",
-    "start": "123132-12-23",
-    "city": "123",
-    "venue": "",
-    "desc": "",
-    "image": "",
-    "tags": [],
-    "links": [],
-    "stage": "confirmed",
-    "category": "official",
-    "hidden": false,
-    "id": "ev-6a11f6bd",
-    "end": ""
   }
 ];
