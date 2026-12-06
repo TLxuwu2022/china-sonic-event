@@ -1,0 +1,25 @@
+# 账号与密钥 —— 绝对不能进仓库
+manage/users.json
+manage/admin-config.json
+
+# 运行时日志（含访客 IP）
+data/audit.log
+data/access.log
+data/*.log
+
+# 运行时数据
+data/deleted.json
+data/*.bak
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时文件
+*.tmp
+*.zip

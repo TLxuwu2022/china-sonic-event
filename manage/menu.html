@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#7b9ec9">
+<title>活动管理 · 中国索尼克线下活动情报</title>
+<link rel="icon" href="../pictures/favicon.ico" sizes="any">
+<style>
+  *{box-sizing:border-box}
+  /* hidden 属性必须真的隐藏，否则 .login-wrap 的 display:flex 会把它顶回来 */
+  [hidden]{display:none !important}
+  :root{
+    --blue:#052881;
+    --mid:#7b9ec9;
+    --panel:#c7d6e8;
+    --ink:#00103b;
+    --line:rgba(5,40,129,.25);
+    --red:#b3261e;
+  }
+  body{
+    margin:0;
+    min-height:100vh;
+    background:#7b9ec9;
+    color:var(--ink);
+    font:14px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  }
+  button{
+    font:inherit;cursor:pointer;
+    border:2px solid var(--blue);
+    background:#fff;color:var(--blue);
+    padding:6px 14px;border-radius:4px;
+    transition:.15s;
+  }
+  button:hover{background:var(--blue);color:#fff}
+  button.primary{background:var(--blue);color:#fff}
+  button.primary:hover{background:#0a3aa8}
+  button.danger{border-color:var(--red);color:var(--red)}
+  button.danger:hover{background:var(--red);color:#fff}
+  input,textarea,select{
+    font:inherit;width:100%;
+    padding:7px 10px;
+    border:1px solid #9fb3cf;
+    border-radius:4px;
+    background:#fff;color:var(--ink);
+  }
+  input:focus,textarea:focus,select:focus{outline:2px solid #3b6fd4;outline-offset:-1px}
+  textarea{resize:vertical;min-height:76px}
+
+  /* ---------- 登录 ---------- */
+  .login-wrap{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+  .login-card{
+    width:min(380px,100%);
+    background:#fff;
+    border:4px solid var(--blue);
+    border-radius:6px;
+    padding:26px 24px 22px;
+    box-shadow:0 16px 40px rgba(0,20,60,.25);
+  }
+  .login-card h1{margin:0 0 4px;font-size:20px;color:var(--blue)}
+  .login-card p{margin:0 0 20px;font-size:12px;color:#5b6b88}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;margin-bottom:5px;color:#3d4f70}
+  .err{color:var(--red);font-size:12.5px;min-height:20px;margin-bottom:6px}
+  .err.has-error{
+    background:#fbe0de;border:1px solid #e2a7a2;border-radius:4px;
+    padding:7px 10px;margin-bottom:10px;line-height:1.5;
+  }
+  .banner{
+    position:fixed;left:0;right:0;top:0;z-index:80;
+    background:#b3261e;color:#fff;
+    padding:9px 16px;font-size:13px;text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+  }
+  button:disabled{opacity:.65;cursor:progress}
+  .login-card button{width:100%;padding:10px;font-weight:600}
+
+  /* 登录 / 注册 切换 */
+  .auth-tabs{
+    display: flex;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #dbe3ee;
+  }
+  .auth-tab{
+    flex: 1;
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    color: #6b7c99;
+    font-size: 14px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    border-radius: 0;
+  }
+  .auth-tab:hover{ color: #052881; background: none; }
+  .auth-tab.is-active{
+    color: #052881;
+    font-weight: 600;
+    border-bottom-color: #052881;
+  }
+  .login-card button[type="submit"]{ margin-top: 4px; }
+
+  /* ---------- 主界面 ---------- */
+  /* 主页同款页头，点一下回到前台 */
+  .site-head{
+    display: flex;
+    align-items: center;
+    background: #e5e5e5;
+    border-bottom: 1px solid gray;
+    padding: 6px 15px;
+  }
+  .site-head a{ display: block; line-height: 0; }
+  .site-head img{
+    height: 56px;
+    width: auto;
+    max-width: 100%;
+    display: block;
+  }
+  .site-head a:hover img{ opacity: .85; }
+
+  .bar{
+    display:flex;align-items:center;gap:12px;
+    background:#e5e5e5;border-bottom:1px solid gray;
+    padding:10px 18px;
+    position:sticky;top:0;z-index:20;
+  }
+  .bar strong{color:var(--blue);font-size:16px}
+  .bar .spacer{flex:1}
+  .bar .who{font-size:12px;color:#5b6b88}
+
+  .wrap{padding:18px;max-width:1180px;margin:0 auto}
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .status{font-size:12.5px;color:#0b3a12;background:#d8f0d9;border:1px solid #9fce9f;padding:3px 10px;border-radius:99px;display:none}
+  .status.show{display:inline-block}
+  .status.bad{background:#fbe0de;border-color:#e2a7a2;color:#7a1d16}
+
+  .table-card{background:#fff;border:4px solid var(--blue);border-radius:6px;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #dde5ef;vertical-align:top}
+  th{background:var(--panel);color:var(--blue);font-size:12px;letter-spacing:.05em;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#f4f8fd}
+  .cell-title{font-weight:600;color:var(--ink)}
+  .cell-sub{font-size:12px;color:#6b7c99;margin-top:2px}
+  .ops{white-space:nowrap;display:flex;gap:6px}
+  .ops button{padding:3px 10px;font-size:12px;border-width:1px}
+  .empty{padding:34px;text-align:center;color:#6b7c99}
+
+  .dot{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;white-space:nowrap}
+  .dot.tbd{background:#eceff4;color:#5b6b88;border:1px solid #cfd8e4}
+  .dot.upcoming{background:#dbe6fb;color:#123a8f;border:1px solid #a9c1ec}
+  .dot.ongoing{background:#d9f2e3;color:#12603a;border:1px solid #a6d8bd}
+  .dot.past{background:#e8ebef;color:#5f6b7c;border:1px solid #d2d8e1}
+  .cat-mini{
+    display:inline-block;font-size:11px;line-height:1.7;
+    padding:0 7px;border-radius:99px;color:#fff;
+    margin-right:6px;vertical-align:1px;
+  }
+
+  /* ---------- 弹窗 ---------- */
+  .mask{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(6,20,50,.55);
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:34px 16px;overflow:auto;
+  }
+  .mask[hidden]{display:none}
+  .dialog{
+    width:min(720px,100%);
+    background:#fff;border:4px solid var(--blue);border-radius:6px;
+    box-shadow:0 20px 60px rgba(0,20,60,.35);
+  }
+  .dialog header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line);
+  }
+  .dialog header h2{margin:0;font-size:15px;color:var(--blue)}
+  .dialog .body{padding:18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid .full{grid-column:1/-1}
+  .dialog footer{
+    display:flex;justify-content:flex-end;gap:10px;
+    padding:12px 18px;border-top:1px solid #dde5ef;background:#f7fafd;
+  }
+  .hint{font-size:11.5px;color:#77869e;margin-top:4px}
+
+  /* 隐藏活动勾选项 */
+  .check-line{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: #33445f;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-line input[type="checkbox"]{
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+  }
+  /* 列表里的"已隐藏"标记 */
+  .hide-badge{
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: #8a5a00;
+    background: #fff2cc;
+    border: 1px solid #e8c26a;
+    border-radius: 3px;
+    vertical-align: 1px;
+  }
+
+  /* 删除记录列表 */
+  .trash-item{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: #fafcff;
+    border: 1px solid #dde5ef;
+    border-radius: 6px;
+  }
+  .trash-item .t-title{
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .trash-item .t-meta{
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: #6b7c99;
+  }
+  .trash-item button{
+    flex: 0 0 auto;
+    padding: 3px 12px;
+    font-size: 12px;
+    border-width: 1px;
+  }
+  .trash-empty{ padding: 24px; text-align: center; color: #6b7c99; font-size: 13px; }
+
+  /* 修改记录 */
+  .audit-item{
+    padding: 8px 4px;
+    border-bottom: 1px solid #eef2f7;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .audit-item:last-child{ border-bottom: 0; }
+  .audit-time{ color: #6b7c99; font-size: 12px; }
+  .audit-user{ font-weight: 600; color: #052881; }
+  .audit-ip{
+    color: #6b7c99;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+  }
+  .audit-action{ color: #3d4f70; }
+  .audit-detail{ color: #5b6b88; }
+
+  /* 海报图片一行：输入框 + 导入按钮 */
+  .image-row{ display: flex; gap: 8px; align-items: center; }
+  .image-row input{ flex: 1 1 auto; min-width: 0; }
+  .image-row .btn-import{
+    flex: 0 0 auto;
+    padding: 6px 14px;
+    white-space: nowrap;
+    border-width: 1px;
+  }
+  .close{
+    border:0;background:none;color:#5b6b88;font-size:20px;line-height:1;padding:0 4px;
+  }
+  .close:hover{color:var(--blue);background:none}
+  @media (max-width:640px){
+    .grid{grid-template-columns:1fr}
+    .bar{padding:10px 12px;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<div class="banner" id="connBanner" hidden>
+  没连上后台服务。请先双击 manage\启动后台.bat，等窗口出现地址后再刷新本页。
+</div>
+
+<!-- 登录 -->
+<div class="login-wrap" id="loginView">
+  <form class="login-card" id="loginForm">
+    <h1>管理后台</h1>
+    <p>中国索尼克线下活动情报</p>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab is-active" id="tabLogin" data-mode="login">登录</button>
+      <button type="button" class="auth-tab" id="tabRegister" data-mode="register">注册</button>
+    </div>
+
+    <div class="field">
+      <label for="username">名称</label>
+      <input id="username" name="username" value="admin" autocomplete="username" placeholder="编辑者名称">
+    </div>
+    <div class="field">
+      <label for="password">密码</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" autofocus>
+    </div>
+    <div class="field" id="confirmField" hidden>
+      <label for="password2">确认密码</label>
+      <input id="password2" type="password" autocomplete="new-password">
+    </div>
+    <div class="err" id="loginErr"></div>
+    <button class="primary" type="submit" id="btnLogin">登 录</button>
+  </form>
+</div>
+
+<!-- 主界面 -->
+<div id="adminView" hidden>
+  <div class="site-head">
+    <a href="../events/main.html" title="打开主页">
+      <img src="../pictures/title.png" alt="中国索尼克线下活动情报">
+    </a>
+  </div>
+
+  <div class="bar">
+    <strong>活动管理</strong>
+    <span class="spacer"></span>
+    <span class="who" id="who"></span>
+    <button type="button" id="btnPassword">修改密码</button>
+    <button type="button" id="btnLogout">退出登录</button>
+  </div>
+
+  <div class="wrap">
+    <div class="toolbar">
+      <button type="button" class="primary" id="btnNew">+ 新增活动</button>
+      <button type="button" id="btnReload">刷新</button>
+      <button type="button" id="btnTrash">删除记录</button>
+      <button type="button" id="btnAudit">修改记录</button>
+      <button type="button" id="btnUsers" hidden>编辑者审核</button>
+      <span class="status" id="status"></span>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:44%">活动</th>
+            <th>日期</th>
+            <th>城市</th>
+            <th>状态</th>
+            <th style="width:1%">操作</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="emptyRow" hidden>还没有活动，点「+ 新增活动」开始。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑弹窗 -->
+<div class="mask" id="editMask" hidden>
+  <form class="dialog" id="editForm">
+    <header>
+      <h2 id="editTitle">编辑活动</h2>
+      <button type="button" class="close" id="btnCloseEdit" aria-label="关闭">×</button>
+    </header>
+    <div class="body">
+      <div class="grid">
+        <div class="full">
+          <label>活动名称 *</label>
+          <input id="f-title" required>
+        </div>
+        <div>
+          <label>海报上的短标题</label>
+          <input id="f-short" placeholder="留空则用活动名称">
+        </div>
+        <div>
+          <label>类型</label>
+          <input id="f-series" placeholder="主题展 / 见面会 / 试玩会">
+        </div>
+        <div>
+          <label>开始日期 *</label>
+          <input id="f-start" type="date" required>
+        </div>
+        <div>
+          <label>结束日期</label>
+          <input id="f-end" type="date">
+          <div class="hint">单日活动留空</div>
+        </div>
+        <div>
+          <label>城市 *</label>
+          <input id="f-city" required>
+        </div>
+        <div>
+          <label>活动地址</label>
+          <input id="f-venue">
+        </div>
+        <div class="full">
+          <label>简介</label>
+          <textarea id="f-desc" placeholder="一两句话说明这场活动"></textarea>
+        </div>
+        <div class="full">
+          <label>海报图片</label>
+          <div class="image-row">
+            <input id="f-image" placeholder="pictures/xxx.png 或 https://…">
+            <button type="button" class="btn-import" id="btnImportImage">导入图片</button>
+          </div>
+          <input type="file" id="f-image-file" accept="image/*" hidden>
+          <div class="hint">留空会自动生成蓝色占位图；点「导入图片」可上传本地文件（8MB 以内）</div>
+        </div>
+        <div class="full">
+          <label>标签</label>
+          <input id="f-tags" placeholder="主题展, 限定周边, 声优">
+          <div class="hint">用逗号分隔</div>
+        </div>
+        <div class="full">
+          <label>相关链接</label>
+          <textarea id="f-links" placeholder="官方公告|https://…&#10;https://example.com/page"></textarea>
+        </div>
+        <div class="full">
+          <label>链接描述</label>
+          <input id="f-linkdesc" placeholder="一句话说明这些链接是什么，例如：活动详情与购票页面">
+        </div>
+        <div>
+          <label>分类</label>
+          <select id="f-category">
+            <option value="official">官方活动</option>
+            <option value="fan">同人活动</option>
+          </select>
+        </div>
+        <div>
+          <label>阶段</label>
+          <select id="f-stage">
+            <option value="confirmed">已确认档期</option>
+            <option value="tbd">筹备中 / 日期待定</option>
+          </select>
+        </div>
+        <div class="full">
+          <label class="check-line">
+            <input type="checkbox" id="f-hidden">
+            隐藏这个活动（前台不显示，后台仍然保留）
+          </label>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <button type="button" class="danger" id="btnDelete" hidden>删除</button>
+      <span style="flex:1"></span>
+      <button type="button" id="btnCancel">取消</button>
+      <button type="submit" class="primary">保存</button>
+    </footer>
+  </form>
+</div>
+
+<!-- 删除记录弹窗 -->
+<div class="mask" id="trashMask" hidden>
+  <div class="dialog" style="width:min(760px,100%)">
+    <header>
+      <h2>删除记录</h2>
+      <button type="button" class="close" id="btnCloseTrash" aria-label="关闭">×</button>
+    </header>
+    <div class="body">
+      <div class="hint" style="margin:0 0 12px">被删除的活动会保留 30 天，过期的会在下次保存时自动清理。</div>
+      <div id="trashList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 修改记录弹窗 -->
+<div class="mask" id="auditMask" hidden>
+  <div class="dialog" style="width:min(860px,100%)">
+    <header>
+      <h2>修改记录</h2>
+      <button type="button" class="close" id="btnCloseAudit" aria-label="关闭">×</button>
+    </header>
+    <div class="body">
+      <div class="hint" style="margin:0 0 12px">记录谁在什么时间、从哪个 IP 做了什么操作，最近的排在最前。</div>
+      <div id="auditList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑者审核弹窗 -->
+<div class="mask" id="usersMask" hidden>
+  <div class="dialog" style="width:min(760px,100%)">
+    <header>
+      <h2>编辑者审核</h2>
+      <button type="button" class="close" id="btnCloseUsers" aria-label="关闭">×</button>
+    </header>
+    <div class="body">
+      <div class="hint" style="margin:0 0 12px">新注册的编辑者需要「通过」之后才能登录。</div>
+      <div id="usersList"></div>
+    </div>
+  </div>
+</div>
+<!-- 改密码弹窗 -->
+<div class="mask" id="pwMask" hidden>
+  <form class="dialog" id="pwForm" style="width:min(420px,100%)">
+    <header>
+      <h2>修改密码</h2>
+      <button type="button" class="close" id="btnClosePw" aria-label="关闭">×</button>
+    </header>
+    <div class="body">
+      <div class="field"><label>当前密码</label><input id="pw-old" type="password" required></div>
+      <div class="field"><label>新密码（至少 6 位）</label><input id="pw-new" type="password" required minlength="6"></div>
+      <div class="field"><label>确认新密码</label><input id="pw-new2" type="password" required minlength="6"></div>
+      <div class="err" id="pwErr"></div>
+    </div>
+    <footer>
+      <button type="button" id="btnCancelPw">取消</button>
+      <button type="submit" class="primary">保存</button>
+    </footer>
+  </form>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = { events: [], editingIndex: -1, username: "", role: "", loaded: false };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 请求 ---------- */
+  function api(path, options) {
+    options = options || {};
+    return fetch(path, {
+      method: options.method || "GET",
+      headers: options.body ? { "Content-Type": "application/json" } : undefined,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      credentials: "same-origin"
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          var err = new Error(data.error || ("请求失败 " + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function setStatus(text, bad) {
+    var el = $("status");
+    if (!text) { el.className = "status"; el.textContent = ""; return; }
+    el.textContent = text;
+    el.className = "status show" + (bad ? " bad" : "");
+    clearTimeout(setStatus._t);
+    setStatus._t = setTimeout(function () { el.className = "status"; }, 4000);
+  }
+
+  /* ---------- 状态计算（与前台一致） ---------- */
+  function todayKey() {
+    var d = new Date();
+    var p = function (n) { return n < 10 ? "0" + n : "" + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+
+  function statusOf(ev) {
+    if (ev.stage === "tbd" || !ev.start) return "tbd";
+    var t = todayKey(), end = ev.end || ev.start;
+    if (t < ev.start) return "upcoming";
+    if (t > end) return "past";
+    return "ongoing";
+  }
+
+  var STATUS_TEXT = { tbd: "待定", upcoming: "即将开始", ongoing: "进行中", past: "已结束" };
+
+  function dateRange(ev) {
+    if (!ev.start) return "待公布";
+    if (!ev.end || ev.end === ev.start) return ev.start;
+    return ev.start + " → " + ev.end;
+  }
+
+  /* ---------- 列表 ---------- */
+  function render() {
+    var rows = $("rows");
+    rows.innerHTML = "";
+
+    var list = state.events.slice().sort(function (a, b) {
+      var sa = a.start || "9999";
+      var sb = b.start || "9999";
+      return sb.localeCompare(sa);
+    });
+
+    $("emptyRow").hidden = list.length > 0;
+
+    list.forEach(function (ev) {
+      var index = state.events.indexOf(ev);
+      var st = statusOf(ev);
+      var tr = document.createElement("tr");
+
+      var tdTitle = document.createElement("td");
+
+      var titleLine = document.createElement("div");
+      titleLine.className = "cell-title";
+      var badge = document.createElement("span");
+      badge.className = "cat-mini " + (ev.category === "fan" ? "cat-fan" : "cat-official");
+      badge.textContent = ev.category === "fan" ? "同人" : "官方";
+      titleLine.appendChild(badge);
+      titleLine.appendChild(document.createTextNode(ev.title));
+
+      if (ev.hidden) {
+        var hideMark = document.createElement("span");
+        hideMark.className = "hide-badge";
+        hideMark.textContent = "已隐藏";
+        titleLine.appendChild(hideMark);
+      }
+
+      tdTitle.appendChild(titleLine);
+
+      var tdDate = document.createElement("td");
+      tdDate.textContent = dateRange(ev);
+
+      var tdCity = document.createElement("td");
+      tdCity.textContent = ev.city || "—";
+
+      var tdStatus = document.createElement("td");
+      tdStatus.innerHTML = '<span class="dot ' + st + '">' + STATUS_TEXT[st] + "</span>";
+
+      var tdOps = document.createElement("td");
+      tdOps.className = "ops";
+      var btnEdit = document.createElement("button");
+      btnEdit.type = "button";
+      btnEdit.textContent = "编辑";
+      btnEdit.addEventListener("click", function () { openEditor(index); });
+      tdOps.appendChild(btnEdit);
+
+      tr.appendChild(tdTitle);
+      tr.appendChild(tdDate);
+      tr.appendChild(tdCity);
+      tr.appendChild(tdStatus);
+      tr.appendChild(tdOps);
+      rows.appendChild(tr);
+    });
+  }
+
+  /* ---------- 编辑 ---------- */
+  function openEditor(index) {
+    if (!state.loaded) {
+      setStatus("活动数据还没加载完，稍等一下再操作", true);
+      return;
+    }
+    state.editingIndex = index;
+    var ev = index >= 0 ? state.events[index] : {};
+
+    $("editTitle").textContent = index >= 0 ? "编辑活动" : "新增活动";
+    $("f-title").value = ev.title || "";
+    $("f-short").value = ev.short || "";
+    $("f-series").value = ev.series || "";
+    $("f-start").value = ev.start || "";
+    $("f-end").value = ev.end || "";
+    $("f-city").value = ev.city || "";
+    $("f-venue").value = ev.venue || "";
+    $("f-desc").value = ev.desc || "";
+    $("f-image").value = ev.image || "";
+    $("f-tags").value = (ev.tags || []).join(", ");
+    $("f-stage").value = ev.stage === "tbd" ? "tbd" : "confirmed";
+    $("f-category").value = ev.category === "fan" ? "fan" : "official";
+
+    $("f-links").value = (ev.links || []).map(function (l) {
+      return (l.label || "") + "|" + (l.url || "");
+    }).join("\n");
+    $("f-linkdesc").value = ev.linkDesc || "";
+    $("f-hidden").checked = !!ev.hidden;
+
+    $("btnDelete").hidden = index < 0;
+    $("editMask").hidden = false;
+    $("f-title").focus();
+  }
+
+  function closeEditor() {
+    $("editMask").hidden = true;
+    state.editingIndex = -1;
+  }
+
+  function parseLinks(text) {
+    var out = [];
+    String(text || "").split(/\r?\n/).forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      // 支持半角/全角竖线；没写名称就只当网址
+      var parts = line.split(/[|｜]/);
+      var label = "";
+      var url = "";
+      if (parts.length >= 2) {
+        label = parts[0].trim();
+        url = parts.slice(1).join("|").trim();
+      } else {
+        url = line;
+      }
+      if (!url) return;
+      if (!label) {
+        var m = /^https?:\/\/([^\/]+)/i.exec(url);
+        label = m ? m[1].replace(/^www\./i, "") : "链接";
+      }
+      out.push({ label: label, url: url });
+    });
+    return out;
+  }
+
+  function saveAll(events, doneText) {
+    return api("/api/events", { method: "POST", body: { events: events } }).then(function (res) {
+      setStatus((doneText || "已保存") + "，共 " + res.count + " 场活动");
+      return loadEvents();
+    });
+  }
+
+  function onSubmitEdit(e) {
+    e.preventDefault();
+    if (!state.loaded) {
+      setStatus("活动数据还没加载完，请稍后再保存", true);
+      return;
+    }
+
+    var ev = state.editingIndex >= 0 ? state.events[state.editingIndex] : {};
+    ev.title = $("f-title").value.trim();
+    ev.short = $("f-short").value.trim();
+    ev.series = $("f-series").value.trim();
+    ev.start = $("f-start").value;
+    ev.end = $("f-end").value;
+    ev.city = $("f-city").value.trim();
+    ev.venue = $("f-venue").value.trim();
+    ev.desc = $("f-desc").value.trim();
+    ev.image = $("f-image").value.trim();
+    ev.stage = $("f-stage").value;
+    ev.category = $("f-category").value;
+    ev.tags = $("f-tags").value.split(/[,，]/).map(function (t) { return t.trim(); }).filter(Boolean);
+    ev.links = parseLinks($("f-links").value);
+    ev.linkDesc = $("f-linkdesc").value.trim();
+    ev.hidden = $("f-hidden").checked;
+
+    if (!ev.title || !ev.start || !ev.city) {
+      setStatus("活动名称、开始日期、城市都要填", true);
+      return;
+    }
+
+    var events = state.events.slice();
+    if (state.editingIndex >= 0) {
+      events[state.editingIndex] = ev;
+    } else {
+      events.push(ev);
+    }
+
+    var isNew = state.editingIndex < 0;
+    closeEditor();
+    saveAll(events, isNew ? "已新增" : "已更新").catch(function (err) {
+      setStatus(err.message, true);
+    });
+  }
+
+  function onDelete() {
+    if (state.editingIndex < 0) return;
+    var ev = state.events[state.editingIndex];
+    if (!confirm("确定删除「" + ev.title + "」？删除后前台也会消失。")) return;
+
+    var events = state.events.slice();
+    events.splice(state.editingIndex, 1);
+    closeEditor();
+    saveAll(events, "已删除").catch(function (err) { setStatus(err.message, true); });
+  }
+
+  /* ---------- 登录 ---------- */
+  function showLogin() {
+    $("loginView").hidden = false;
+    $("adminView").hidden = true;
+  }
+
+  var ROLE_NAMES = { superadmin: "超级管理员", admin: "管理员", editor: "编辑者" };
+
+  function showAdmin(username, role) {
+    state.username = username || "admin";
+    state.role = role || "editor";
+    $("who").textContent = "账号 " + state.username +
+      "（" + (ROLE_NAMES[state.role] || "编辑者") + "）";
+    $("btnUsers").hidden = state.role !== "superadmin";
+    $("loginView").hidden = true;
+    $("adminView").hidden = false;
+    state.loaded = false;
+    loadEvents().catch(function () { /* loadEvents 内部已提示 */ });
+  }
+
+  function loadEvents() {
+    return api("/api/events").then(function (res) {
+      state.events = res.events || [];
+      state.loaded = true;
+      render();
+    }).catch(function (err) {
+      state.loaded = false;
+      setStatus("读取活动失败：" + err.message, true);
+      throw err;
+    });
+  }
+
+  /* ---------- 登录 / 注册 ---------- */
+  var authMode = "login";
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    var isReg = mode === "register";
+
+    if (isReg) {
+      $("tabRegister").classList.add("is-active");
+      $("tabLogin").classList.remove("is-active");
+    } else {
+      $("tabLogin").classList.add("is-active");
+      $("tabRegister").classList.remove("is-active");
+    }
+
+    $("confirmField").hidden = !isReg;
+    $("btnLogin").textContent = isReg ? "注 册" : "登 录";
+    $("password").setAttribute("autocomplete", isReg ? "new-password" : "current-password");
+    $("loginErr").textContent = "";
+    $("loginErr").className = "err";
+
+    if (isReg) {
+      if ($("username").value === "admin") $("username").value = "";
+      $("username").placeholder = "给自己起个名称";
+    } else {
+      if (!$("username").value) $("username").value = "admin";
+      $("username").placeholder = "编辑者名称";
+    }
+  }
+
+  $("tabLogin").addEventListener("click", function () { setAuthMode("login"); });
+  $("tabRegister").addEventListener("click", function () { setAuthMode("register"); });
+
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    var btn = $("btnLogin");
+    var err = $("loginErr");
+    var isReg = authMode === "register";
+
+    err.textContent = "";
+    err.className = "err";
+
+    var username = $("username").value.trim();
+    var password = $("password").value;
+
+    if (isReg && password !== $("password2").value) {
+      err.textContent = "两次输入的密码不一致";
+      err.className = "err has-error";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = isReg ? "注册中…" : "登录中…";
+
+    function restore() {
+      btn.disabled = false;
+      btn.textContent = isReg ? "注 册" : "登 录";
+    }
+
+    if (isReg) {
+      api("/api/register", { method: "POST", body: { username: username, password: password } })
+        .then(function (res) {
+          restore();
+          setAuthMode("login");
+          $("username").value = username;
+          $("password").value = "";
+          $("password2").value = "";
+          var tip = $("loginErr");
+          tip.textContent = res.message || "注册成功，等待管理员审核后才能登录。";
+          tip.className = "err has-error";
+        })
+        .catch(function (e2) {
+          restore();
+          err.textContent = e2.message || "注册失败";
+          err.className = "err has-error";
+        });
+      return;
+    }
+
+    api("/api/login", { method: "POST", body: { username: username, password: password } })
+      .then(function (res) {
+        $("password").value = "";
+        $("connBanner").hidden = true;
+        showAdmin(res.username || username, res.role || "editor");
+      })
+      .catch(function (e2) {
+        restore();
+        var msg = e2.message;
+        if (msg === "Failed to fetch" || !msg) {
+          msg = "连不上后台服务，请确认服务已经启动。";
+        }
+        err.textContent = msg;
+        err.className = "err has-error";
+      });
+  });
+
+  $("btnLogout").addEventListener("click", function () {
+    api("/api/logout", { method: "POST" }).then(showLogin).catch(showLogin);
+  });
+
+  $("btnNew").addEventListener("click", function () { openEditor(-1); });
+  $("btnCancel").addEventListener("click", closeEditor);
+  $("btnCloseEdit").addEventListener("click", closeEditor);
+  $("btnDelete").addEventListener("click", onDelete);
+  $("editForm").addEventListener("submit", onSubmitEdit);
+
+  /* 点遮罩关闭弹窗时，要求「按下」和「松开」都发生在遮罩上。
+     否则在输入框里拖选文字、松手时指针落到遮罩上，会被误判成点击遮罩而关掉弹窗。 */
+  var pressOnMask = { edit: false, pw: false, trash: false, audit: false, users: false };
+
+  $("editMask").addEventListener("mousedown", function (e) {
+    pressOnMask.edit = (e.target === $("editMask"));
+  });
+  $("editMask").addEventListener("click", function (e) {
+    if (e.target === $("editMask") && pressOnMask.edit) closeEditor();
+    pressOnMask.edit = false;
+  });
+
+  $("btnReload").addEventListener("click", function () {
+    loadEvents().then(function () { setStatus("已刷新"); })
+      .catch(function (err) { setStatus(err.message, true); });
+  });
+
+  /* ---------- 海报图片导入 ---------- */
+  $("btnImportImage").addEventListener("click", function () {
+    $("f-image-file").click();
+  });
+
+  $("f-image-file").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+
+    if (file.size > 8 * 1024 * 1024) {
+      setStatus("图片太大，上限 8MB", true);
+      return;
+    }
+
+    setStatus("正在导入 " + file.name + " …");
+    var reader = new FileReader();
+    reader.onload = function () {
+      api("/api/upload", { method: "POST", body: { name: file.name, data: reader.result } })
+        .then(function (res) {
+          $("f-image").value = res.path;
+          setStatus("已导入：" + res.path);
+        })
+        .catch(function (e) { setStatus("导入失败：" + e.message, true); });
+    };
+    reader.onerror = function () { setStatus("读取文件失败", true); };
+    reader.readAsDataURL(file);
+  });
+
+
+  /* ---------- 删除记录 ---------- */
+  function renderTrash(items) {
+    var box = $("trashList");
+    box.innerHTML = "";
+    if (!items || !items.length) {
+      box.innerHTML = '<div class="trash-empty">还没有删除记录</div>';
+      return;
+    }
+
+    items.forEach(function (item, index) {
+      var ev = item.event || {};
+
+      var row = document.createElement("div");
+      row.className = "trash-item";
+
+      var title = document.createElement("div");
+      title.className = "t-title";
+      title.textContent = ev.title || "(无标题)";
+
+      var meta = document.createElement("div");
+      meta.className = "t-meta";
+      meta.textContent = String(item.deletedAt || "").replace("T", " ");
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "恢复";
+      btn.addEventListener("click", function () { restoreItem(index); });
+
+      row.appendChild(title);
+      row.appendChild(meta);
+      row.appendChild(btn);
+      box.appendChild(row);
+    });
+  }
+
+  function loadTrash() {
+    return api("/api/deleted").then(function (res) {
+      renderTrash(res.items || []);
+    });
+  }
+
+  function restoreItem(index) {
+    api("/api/restore", { method: "POST", body: { index: index } }).then(function (res) {
+      setStatus("已恢复：" + (res.title || ""));
+      return Promise.all([loadEvents(), loadTrash()]);
+    }).catch(function (e) {
+      setStatus("恢复失败：" + e.message, true);
+    });
+  }
+
+  $("btnTrash").addEventListener("click", function () {
+    $("trashMask").hidden = false;
+    loadTrash().catch(function (e) { setStatus(e.message, true); });
+  });
+  $("btnCloseTrash").addEventListener("click", function () {
+    $("trashMask").hidden = true;
+  });
+
+  /* ---------- 修改记录 ---------- */
+  function renderAudit(items) {
+    var box = $("auditList");
+    box.innerHTML = "";
+
+    if (!items || !items.length) {
+      box.innerHTML = '<div class="trash-empty">还没有修改记录</div>';
+      return;
+    }
+
+    items.forEach(function (it) {
+      var row = document.createElement("div");
+      row.className = "audit-item";
+      row.innerHTML =
+        '<span class="audit-time"></span> · ' +
+        '<span class="audit-user"></span> · ' +
+        '<span class="audit-ip"></span> · ' +
+        '<span class="audit-action"></span> ' +
+        '<span class="audit-detail"></span>';
+
+      row.querySelector(".audit-time").textContent = String(it.time || "").replace("T", " ");
+      row.querySelector(".audit-user").textContent = it.user || "-";
+      row.querySelector(".audit-ip").textContent = it.ip || "-";
+      row.querySelector(".audit-action").textContent = it.action || "";
+      row.querySelector(".audit-detail").textContent = it.detail ? "（" + it.detail + "）" : "";
+      box.appendChild(row);
+    });
+  }
+
+  function loadAudit() {
+    return api("/api/audit").then(function (res) {
+      renderAudit(res.items || []);
+    });
+  }
+
+  $("btnAudit").addEventListener("click", function () {
+    $("auditMask").hidden = false;
+    loadAudit().catch(function (e) { setStatus(e.message, true); });
+  });
+  $("btnCloseAudit").addEventListener("click", function () {
+    $("auditMask").hidden = true;
+  });
+
+  /* ---------- 编辑者审核 ---------- */
+  function renderUsers(items) {
+    var box = $("usersList");
+    box.innerHTML = "";
+
+    if (!items || !items.length) {
+      box.innerHTML = '<div class="trash-empty">还没有其他编辑者</div>';
+      return;
+    }
+
+    items.forEach(function (u) {
+      var row = document.createElement("div");
+      row.className = "trash-item";
+
+      var title = document.createElement("div");
+      title.className = "t-title";
+      title.textContent = u.username + "（" + (ROLE_NAMES[u.role] || "编辑者") + "）";
+
+      var meta = document.createElement("div");
+      meta.className = "t-meta";
+      meta.textContent = (u.approved ? "已通过 · " : "待审核 · ") +
+        String(u.created || "").replace("T", " ");
+
+      row.appendChild(title);
+      row.appendChild(meta);
+
+      if (!u.approved) {
+        var okBtn = document.createElement("button");
+        okBtn.type = "button";
+        okBtn.textContent = "通过";
+        okBtn.addEventListener("click", function () { approveUser(u.username); });
+
+        var noBtn = document.createElement("button");
+        noBtn.type = "button";
+        noBtn.className = "danger";
+        noBtn.textContent = "拒绝";
+        noBtn.addEventListener("click", function () { rejectUser(u.username, true); });
+
+        row.appendChild(okBtn);
+        row.appendChild(noBtn);
+      } else if (u.role !== "superadmin" && state.role === "superadmin") {
+        /* 销号：只有超级管理员能删已通过的账号 */
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "销号";
+        delBtn.addEventListener("click", function () { rejectUser(u.username, false); });
+        row.appendChild(delBtn);
+      }
+
+      box.appendChild(row);
+    });
+  }
+
+  function loadUsers() {
+    return api("/api/users").then(function (res) {
+      renderUsers(res.items || []);
+    });
+  }
+
+  function approveUser(username) {
+    api("/api/approve", { method: "POST", body: { username: username } })
+      .then(function () {
+        setStatus("已通过：" + username);
+        return loadUsers();
+      })
+      .catch(function (e) { setStatus(e.message, true); });
+  }
+
+  function rejectUser(username, isPending) {
+    var tip = isPending
+      ? "拒绝「" + username + "」的注册申请？账号会被删除。"
+      : "确定给「" + username + "」销号？账号会被删除，无法撤销。";
+    if (!confirm(tip)) return;
+
+    api("/api/reject", { method: "POST", body: { username: username } })
+      .then(function (res) {
+        setStatus((res.action || "已处理") + "：" + username);
+        return loadUsers();
+      })
+      .catch(function (e) { setStatus(e.message, true); });
+  }
+
+  $("btnUsers").addEventListener("click", function () {
+    $("usersMask").hidden = false;
+    loadUsers().catch(function (e) { setStatus(e.message, true); });
+  });
+  $("btnCloseUsers").addEventListener("click", function () {
+    $("usersMask").hidden = true;
+  });
+
+  /* ---------- 改密码 ---------- */
+  function closePw() {
+    $("pwMask").hidden = true;
+    $("pwErr").textContent = "";
+    $("pw-old").value = $("pw-new").value = $("pw-new2").value = "";
+  }
+
+  $("btnPassword").addEventListener("click", function () { $("pwMask").hidden = false; $("pw-old").focus(); });
+  $("btnClosePw").addEventListener("click", closePw);
+  $("btnCancelPw").addEventListener("click", closePw);
+
+  $("pwMask").addEventListener("mousedown", function (e) {
+    pressOnMask.pw = (e.target === $("pwMask"));
+  });
+  $("pwMask").addEventListener("click", function (e) {
+    if (e.target === $("pwMask") && pressOnMask.pw) closePw();
+    pressOnMask.pw = false;
+  });
+
+  $("trashMask").addEventListener("mousedown", function (e) {
+    pressOnMask.trash = (e.target === $("trashMask"));
+  });
+  $("trashMask").addEventListener("click", function (e) {
+    if (e.target === $("trashMask") && pressOnMask.trash) $("trashMask").hidden = true;
+    pressOnMask.trash = false;
+  });
+
+  $("auditMask").addEventListener("mousedown", function (e) {
+    pressOnMask.audit = (e.target === $("auditMask"));
+  });
+  $("auditMask").addEventListener("click", function (e) {
+    if (e.target === $("auditMask") && pressOnMask.audit) $("auditMask").hidden = true;
+    pressOnMask.audit = false;
+  });
+
+  $("usersMask").addEventListener("mousedown", function (e) {
+    pressOnMask.users = (e.target === $("usersMask"));
+  });
+  $("usersMask").addEventListener("click", function (e) {
+    if (e.target === $("usersMask") && pressOnMask.users) $("usersMask").hidden = true;
+    pressOnMask.users = false;
+  });
+
+  $("pwForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("pwErr").textContent = "";
+    if ($("pw-new").value !== $("pw-new2").value) {
+      $("pwErr").textContent = "两次输入的新密码不一致";
+      return;
+    }
+    api("/api/password", {
+      method: "POST",
+      body: { old: $("pw-old").value, new: $("pw-new").value }
+    }).then(function () {
+      closePw();
+      setStatus("密码已修改，请重新登录");
+      showLogin();
+    }).catch(function (err) {
+      $("pwErr").textContent = err.message;
+    });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (!$("editMask").hidden) closeEditor();
+      if (!$("pwMask").hidden) closePw();
+      if (!$("trashMask").hidden) $("trashMask").hidden = true;
+      if (!$("auditMask").hidden) $("auditMask").hidden = true;
+      if (!$("usersMask").hidden) $("usersMask").hidden = true;
+    }
+  });
+
+  /* ---------- 启动 ---------- */
+  api("/api/session").then(function (res) {
+    if (res.loggedIn) showAdmin(res.username, res.role);
+    else showLogin();
+  }).catch(function () {
+    $("connBanner").hidden = false;
+    var err = $("loginErr");
+    err.textContent = "连不上后台服务。请先启动 manage\\启动后台.bat。";
+    err.className = "err has-error";
+  });
+})();
+</script>
+</body>
+</html>
