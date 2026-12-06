@@ -1,16 +1,13 @@
-# 账号与密钥 —— 绝对不能进仓库
-manage/users.json
-manage/publish.json
-manage/admin-config.json
+# 后台程序与账号数据 —— 不公开
+manage/
 
 # 运行时日志（含访客 IP）
-data/audit.log
-data/access.log
 data/*.log
-
-# 运行时数据
-data/deleted.json
 data/*.bak
+data/deleted.json
+
+# 本地生成的单文件分享版（体积大，按需重新生成）
+standalone/
 
 # Python 缓存
 __pycache__/
@@ -20,9 +17,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# 本地生成的单文件分享版（体积大，按需重新生成）
-standalone/
 
 # 临时文件
 *.tmp
