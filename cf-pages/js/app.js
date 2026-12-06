@@ -557,6 +557,15 @@
   }
   setTimeout(markReady, 1500);
 
+  /* 只有从加载页进来时，页头才渐显；站内互相切换时不动。
+     加载页会先写一个 sessionStorage 标记，这里读完就清掉。 */
+  try {
+    if (window.sessionStorage && sessionStorage.getItem("sonicFresh") === "1") {
+      sessionStorage.removeItem("sonicFresh");
+      document.body.classList.add("head-in");
+    }
+  } catch (e) { /* 隐私模式下 sessionStorage 不可用，忽略即可 */ }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
   } else {

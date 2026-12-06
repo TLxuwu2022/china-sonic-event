@@ -78,6 +78,8 @@
 <script>
 	setTimeout(function () {
 		document.body.classList.add("is-done");
+		// 告诉主页「这次是从加载页进来的」，让页头渐显
+		try { sessionStorage.setItem("sonicFresh", "1"); } catch (e) {}
 		setTimeout(function () { location.replace("/events/main.html"); }, 380);
 	}, 1000);
 </script>
