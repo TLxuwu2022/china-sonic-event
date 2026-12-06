@@ -410,8 +410,17 @@ body > .endpage{ flex: none; }
    页面之间的跳转没有过渡，点链接立刻跳。
    ============================================================ */
 
-/* 页头和筛选栏（含搜索框）始终不动，不参与任何过渡；
-   侧边按钮和第一张卡片同时淡入，后面的卡片依次延迟（延迟由 js/app.js 设置） */
+/* 初次进入时页头轻轻渐显；筛选栏（含搜索框）保持不动 */
+.title{
+	animation: headIn .55s ease-out both;
+}
+
+@keyframes headIn{
+	from{ opacity: 0; }
+	to{ opacity: 1; }
+}
+
+/* 侧边按钮和第一张卡片同时淡入，后面的卡片依次延迟（延迟由 js/app.js 设置） */
 .main,
 .side-buttons a{
 	animation: cardIn .45s ease-out both;
@@ -435,6 +444,7 @@ body.is-ready .endpage{
 
 
 @media (prefers-reduced-motion: reduce){
+	.title{ animation: none; }
 	.main,
 	.side-buttons a{ animation: none; }
 	body.is-ready .endpage{ transition: none; }
