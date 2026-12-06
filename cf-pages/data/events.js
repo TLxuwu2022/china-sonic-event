@@ -343,5 +343,21 @@ const EVENTS = [
     "category": "fan",
     "hidden": false,
     "end": ""
+  },
+  {
+    "title": "测试3",
+    "start": "0123-12-03",
+    "city": "123",
+    "venue": "",
+    "desc": "",
+    "image": "pictures/B807F67D9D2AC13ABFBF4FD97DB083D1-d6c7.gif",
+    "tags": [],
+    "links": [],
+    "linkDesc": "123",
+    "stage": "confirmed",
+    "category": "official",
+    "hidden": false,
+    "id": "ev-1eee4674",
+    "end": ""
   }
 ];
