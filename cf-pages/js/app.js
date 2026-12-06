@@ -509,8 +509,9 @@
      分文件版：三页各自独立，靠 body 的 data-page 决定显示什么。
      单文件版：点「来 / 去」只改地址栏 hash（#future / #history），
      在同一个文件里换背景、换列表，不会出现找不到文件的情况。 */
-  var VALID_PAGES = { holding: 1, future: 1, history: 1 };
+  var VALID_PAGES = { main: 1, holding: 1, future: 1, history: 1 };
   var PAGE_TITLES = {
+    main: "中国索尼克线下活动情报",
     holding: "中国索尼克线下活动情报",
     future: "未来活动｜中国索尼克线下活动情报",
     history: "往期活动｜中国索尼克线下活动情报"
