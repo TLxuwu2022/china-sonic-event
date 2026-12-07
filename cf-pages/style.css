@@ -373,7 +373,8 @@ body > .endpage{ flex: none; }
 	}
 
 	#event-list{ order: 4; }
-	.endpage{ order: 5; }
+	.pager{ order: 5; }
+	.endpage{ order: 6; }
 
 	.main{
 		margin: 12px 14px;
@@ -514,20 +515,17 @@ body.is-ready .endpage{
 	align-items: flex-start;
 	justify-content: center;
 	padding: 20px;
-	padding-top: 33vh;      /* 卡片出现在屏幕上方三分之一处 */
+	padding-top: 9vh;       /* 让卡片整体落在屏幕上方三分之一的位置 */
 	background: rgba(2, 18, 52, .46);
 	-webkit-backdrop-filter: blur(10px) saturate(130%);
 	backdrop-filter: blur(10px) saturate(130%);
 	opacity: 0;
+	transition: opacity .24s ease;
 }
 
 .notice-mask[hidden]{ display: none; }
 
-.notice-mask.is-show{ animation: noticeIn .26s ease forwards; }
-
-@keyframes noticeIn{
-	to{ opacity: 1; }
-}
+.notice-mask.is-show{ opacity: 1; }
 
 .notice-card{
 	width: 100%;
@@ -541,15 +539,10 @@ body.is-ready .endpage{
 	box-shadow: 0 18px 50px rgba(3, 20, 55, .35);
 	padding: 26px 30px 20px;
 	transform: translateY(14px);
+	transition: transform .28s cubic-bezier(.2, .8, .3, 1);
 }
 
-.notice-mask.is-show .notice-card{
-	animation: noticeCardIn .3s cubic-bezier(.2, .8, .3, 1) forwards;
-}
-
-@keyframes noticeCardIn{
-	to{ transform: none; }
-}
+.notice-mask.is-show .notice-card{ transform: none; }
 
 .notice-title{
 	margin: 0 0 16px;
@@ -615,7 +608,7 @@ body.is-ready .endpage{
 }
 
 @media (max-width: 720px){
-	.notice-mask{ padding-top: 18vh; }
+	.notice-mask{ padding-top: 6vh; }
 	.notice-card{
 		max-width: none;
 		max-height: 70vh;
