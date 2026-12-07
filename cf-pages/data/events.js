@@ -324,21 +324,5 @@ const EVENTS = [
     "hidden": false,
     "id": "u008",
     "image": ""
-  },
-  {
-    "title": "北京SEGA Only",
-    "series": "同人展",
-    "start": "2025-07-20",
-    "city": "北京",
-    "venue": "丰台区南中轴路东侧北京大红门国际会展中心",
-    "desc": "世嘉旗下IP的粉丝聚会，内含摊位、舞台活动、DJ等环节\n游客群：776957135",
-    "stage": "confirmed",
-    "category": "fan",
-    "tags": [
-      "SEGAonly"
-    ],
-    "hidden": false,
-    "id": "u009",
-    "image": ""
   }
 ];
