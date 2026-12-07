@@ -11,6 +11,10 @@
 	html {
 		height: 100%;
 		background-color: #7b9ec9;
+		/* 和主页保持一致：预留滚动条位置，
+		   否则两边的可用宽度差一个滚动条，背景图 cover 的缩放比例会对不上 */
+		scrollbar-gutter: stable;
+		overflow-y: scroll;
 	}
 	/* body 必须透明，否则会盖住下面那层背景图 */
 	body {
