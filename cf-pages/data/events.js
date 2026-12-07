@@ -151,6 +151,16 @@ const EVENTS = [
     "image": "pictures/o006.webp"
   },
   {
+    "title": "123",
+    "start": "0123-12-03",
+    "city": "132",
+    "stage": "confirmed",
+    "category": "official",
+    "hidden": false,
+    "id": "o007",
+    "image": ""
+  },
+  {
     "title": "上海Sonic Only刺猬索尼克同人展",
     "series": "同人展",
     "start": "2024-06-23",
@@ -323,16 +333,6 @@ const EVENTS = [
     ],
     "hidden": false,
     "id": "u008",
-    "image": ""
-  },
-  {
-    "title": "123",
-    "start": "0123-12-03",
-    "city": "132",
-    "stage": "confirmed",
-    "category": "official",
-    "hidden": false,
-    "id": "o007",
     "image": ""
   }
 ];
