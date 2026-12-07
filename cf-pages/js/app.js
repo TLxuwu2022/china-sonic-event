@@ -353,12 +353,14 @@
       clearTimeout(searchTimer);
       searchTimer = setTimeout(function () {
         filters.q = searchInput.value.trim();
+        currentPage = 1;
         saveFilters();
         render();
       }, 160);
     });
     searchInput.addEventListener("search", function () {
       filters.q = searchInput.value.trim();
+        currentPage = 1;
       saveFilters();
       render();
     });
@@ -379,6 +381,7 @@
       btn.textContent = pair[1];
       btn.addEventListener("click", function () {
         filters.category = pair[0];
+        currentPage = 1;
         saveFilters();
         syncHeadFilter();
         render();
@@ -399,6 +402,7 @@
     ySel.value = filters.year;
     ySel.addEventListener("change", function () {
       filters.year = ySel.value;
+        currentPage = 1;
       saveFilters();
       render();
     });
@@ -420,6 +424,7 @@
     mSel.value = filters.month;
     mSel.addEventListener("change", function () {
       filters.month = mSel.value;
+        currentPage = 1;
       saveFilters();
       render();
     });
@@ -477,6 +482,10 @@
   }
 
   /* ---------- 渲染 ---------- */
+  /* ---------- 分页 ---------- */
+  var PAGE_SIZE = 7;
+  var currentPage = 1;
+
   function render() {
     if (!TARGET) return;
 
@@ -490,12 +499,68 @@
 
     if (!list.length) {
       TARGET.innerHTML = emptyHTML();
+      renderPager(0);
       return;
     }
 
-    TARGET.innerHTML = list.map(cardHTML).join("");
+    var totalPages = Math.ceil(list.length / PAGE_SIZE);
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    var start = (currentPage - 1) * PAGE_SIZE;
+    TARGET.innerHTML = list.slice(start, start + PAGE_SIZE).map(cardHTML).join("");
     staggerCards();
+    renderPager(totalPages);
   }
+
+  function renderPager(totalPages) {
+    var pager = document.getElementById("pager");
+    if (!pager) {
+      pager = document.createElement("div");
+      pager.id = "pager";
+      pager.className = "pager";
+      if (TARGET && TARGET.parentNode) {
+        TARGET.parentNode.insertBefore(pager, TARGET.nextSibling);
+      }
+    }
+
+    if (totalPages <= 1) {
+      pager.hidden = true;
+      pager.innerHTML = "";
+      return;
+    }
+    pager.hidden = false;
+
+    var html = "";
+    if (currentPage > 1) {
+      html += '<button type="button" data-page="' + (currentPage - 1) + '" class="pg-arrow">上一页</button>';
+    }
+    for (var i = 1; i <= totalPages; i++) {
+      html += '<button type="button" data-page="' + i + '"' +
+              (i === currentPage ? ' class="is-on"' : '') + ">" + i + "</button>";
+    }
+    if (currentPage < totalPages) {
+      html += '<button type="button" data-page="' + (currentPage + 1) + '" class="pg-arrow">下一页</button>';
+    }
+    pager.innerHTML = html;
+  }
+
+  /* 分页点击：用事件委托，只绑一次 */
+  (function () {
+    var host = TARGET ? TARGET.parentNode : document.body;
+    host.addEventListener("click", function (e) {
+      var btn = e.target;
+      while (btn && btn !== host) {
+        if (btn.tagName === "BUTTON" && btn.hasAttribute("data-page")) {
+          currentPage = parseInt(btn.getAttribute("data-page"), 10) || 1;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        btn = btn.parentNode;
+      }
+    });
+  })();
 
   /* 卡片逐个淡入：越靠后的延迟越多，最多累加到 12 张，避免长列表等太久 */
   function staggerCards() {
