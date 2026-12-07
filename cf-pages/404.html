@@ -18,6 +18,20 @@
 		height: 100%;
 		background-color: transparent;
 	}
+	/* 和主页一致的星星背景图，固定在视口里只做裁切 */
+	body::before {
+		content: "";
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background-image: url("/pictures/bg-page.jpg");
+		background-size: cover;
+		background-position: center center;
+		background-repeat: no-repeat;
+		z-index: -1;
+	}
 
 	.jump {
 		display: flex;
