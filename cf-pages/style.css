@@ -504,3 +504,120 @@ body.is-ready .endpage{
 		font-size: 14px;
 	}
 }
+/* ---------- 开屏公告 ----------
+   遮罩带毛玻璃，卡片从下方轻微上浮淡入 */
+.notice-mask{
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgba(2, 18, 52, .46);
+	-webkit-backdrop-filter: blur(10px) saturate(130%);
+	backdrop-filter: blur(10px) saturate(130%);
+	opacity: 0;
+}
+
+.notice-mask[hidden]{ display: none; }
+
+.notice-mask.is-show{ animation: noticeIn .26s ease forwards; }
+
+@keyframes noticeIn{
+	to{ opacity: 1; }
+}
+
+.notice-card{
+	width: 100%;
+	max-width: 520px;
+	max-height: 80vh;
+	display: flex;
+	flex-direction: column;
+	background: #FFFFFF;
+	border: 3px solid #052881;
+	border-radius: 12px;
+	box-shadow: 0 18px 50px rgba(3, 20, 55, .35);
+	padding: 22px 24px 18px;
+	transform: translateY(14px);
+}
+
+.notice-mask.is-show .notice-card{
+	animation: noticeCardIn .3s cubic-bezier(.2, .8, .3, 1) forwards;
+}
+
+@keyframes noticeCardIn{
+	to{ transform: none; }
+}
+
+.notice-title{
+	margin: 0 0 12px;
+	font: 700 19px/1.4 "Microsoft YaHei", "PingFang SC", sans-serif;
+	color: #052881;
+	word-break: break-word;
+}
+
+.notice-body{
+	flex: 1 1 auto;
+	overflow-y: auto;
+	font: 15px/1.8 "Microsoft YaHei", "PingFang SC", sans-serif;
+	color: #00103b;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.notice-foot{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 18px;
+	padding-top: 14px;
+	border-top: 1px dashed rgba(5, 40, 129, .25);
+}
+
+.notice-skip{
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font: 13.5px/1 "Microsoft YaHei", "PingFang SC", sans-serif;
+	color: #4a5b7a;
+	cursor: pointer;
+	user-select: none;
+}
+
+.notice-skip input{
+	width: 15px;
+	height: 15px;
+	margin: 0;
+	cursor: pointer;
+}
+
+.notice-ok{
+	min-width: 96px;
+	height: 38px;
+	padding: 0 18px;
+	font: 15px/1 "Microsoft YaHei", "PingFang SC", sans-serif;
+	color: #FFFFFF;
+	background: #052881;
+	border: 2px solid #052881;
+	border-radius: 8px;
+	cursor: pointer;
+	transition: background .15s, transform .15s;
+}
+
+.notice-ok:hover{
+	background: #0a3aa8;
+	transform: translateY(-1px);
+}
+
+@media (max-width: 720px){
+	.notice-card{
+		max-width: none;
+		max-height: 76vh;
+		padding: 18px 16px 14px;
+		border-radius: 10px;
+	}
+	.notice-title{ font-size: 17px; }
+	.notice-body{ font-size: 14.5px; }
+}
