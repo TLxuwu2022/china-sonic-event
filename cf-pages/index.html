@@ -93,30 +93,72 @@
 		"/pictures/sonic.webp"
 	];
 
-	var finished = false;
+	var MIN_SHOW = 1200;    // 动画至少显示这么久
+	var MAX_WAIT = 8000;    // 渲染再慢也别超过这个时间
 	var startedAt = Date.now();
-	var MIN_SHOW = 900;   // 最少显示 0.9 秒，避免缓存命中时一闪而过
+	var finished = false;
+	var pageReady = false;
 
-	function go() {
+	function fadeOut() {
 		if (finished) return;
 		finished = true;
-		var wait = Math.max(0, MIN_SHOW - (Date.now() - startedAt));
-		setTimeout(function () {
-			document.body.classList.add("is-done");
-			setTimeout(function () { location.replace("/events/main#fresh"); }, 420);
-		}, wait);
+		document.body.classList.add("is-done");
+		setTimeout(function () { location.replace("/events/main#fresh"); }, 420);
 	}
 
-	var pending = assets.length;
-	assets.forEach(function (url) {
-		fetch(url)
-			.then(function (r) { return r.blob(); })
-			.then(function () { if (--pending <= 0) go(); })
-			.catch(function () { if (--pending <= 0) go(); });
+	/* 最短时间和「渲染完成」两个条件都满足才淡出：
+	   渲染快 → 撑满最短时间再走；渲染慢 → 等渲染完再走 */
+	function tryFinish() {
+		if (finished) return;
+		if (!pageReady) return;
+		var wait = Math.max(0, MIN_SHOW - (Date.now() - startedAt));
+		setTimeout(fadeOut, wait);
+	}
+
+	/* 用一个隐藏 iframe 把主页先跑一遍，
+	   等它的事件列表真正渲染出卡片，说明主页已经准备好了 */
+	var probe = document.createElement("iframe");
+	probe.setAttribute("aria-hidden", "true");
+	probe.style.cssText =
+		"position:fixed;left:-9999px;top:0;width:1024px;height:768px;opacity:0;pointer-events:none;border:0";
+	probe.src = "/events/main";
+
+	probe.addEventListener("load", function () {
+		var tries = 0;
+		var timer = setInterval(function () {
+			tries++;
+			var list = null;
+			try {
+				list = probe.contentDocument && probe.contentDocument.getElementById("event-list");
+			} catch (e) { /* 跨域理论上不会发生 */ }
+
+			if (list && list.children.length > 0) {
+				clearInterval(timer);
+				pageReady = true;
+				tryFinish();
+			} else if (tries > 60) {   // 最多观察 6 秒
+				clearInterval(timer);
+				pageReady = true;
+				tryFinish();
+			}
+		}, 100);
 	});
 
-	// 兜底：网络太慢也别让人一直盯着
-	setTimeout(go, 5000);
+	document.body.appendChild(probe);
+
+	// 资源都下载完也可以先标记，作为第二重保险
+	var pending = assets.length;
+	assets.forEach(function (url) {
+		fetch(url).then(function (r) { return r.blob(); }).catch(function () {}).then(function () {
+			if (--pending <= 0) tryFinish();
+		});
+	});
+
+	// 兜底：不管怎样最多等 8 秒
+	setTimeout(function () {
+		pageReady = true;
+		fadeOut();
+	}, MAX_WAIT);
 })();
 </script>
 </body>
