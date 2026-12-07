@@ -316,7 +316,7 @@ const EVENTS = [
       }
     ],
     "linkDesc": "cpp活动链接",
-    "hidden": true,
+    "hidden": false,
     "id": "u007",
     "image": "pictures/u007.webp"
   },
