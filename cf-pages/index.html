@@ -94,12 +94,17 @@
 	];
 
 	var finished = false;
+	var startedAt = Date.now();
+	var MIN_SHOW = 900;   // 最少显示 0.9 秒，避免缓存命中时一闪而过
 
 	function go() {
 		if (finished) return;
 		finished = true;
-		document.body.classList.add("is-done");
-		setTimeout(function () { location.replace("/events/main#fresh"); }, 420);
+		var wait = Math.max(0, MIN_SHOW - (Date.now() - startedAt));
+		setTimeout(function () {
+			document.body.classList.add("is-done");
+			setTimeout(function () { location.replace("/events/main#fresh"); }, 420);
+		}, wait);
 	}
 
 	var pending = assets.length;
