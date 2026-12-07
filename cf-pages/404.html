@@ -41,8 +41,6 @@
 		height: 100%;
 		font: 17px/1.7 "Microsoft YaHei", "PingFang SC", sans-serif;
 		color: #00103b;
-		opacity: 1;
-		transition: opacity .35s ease;
 	}
 	.jump img {
 		width: 120px;
@@ -67,7 +65,9 @@
 		0%, 60%, 100% { transform: translateY(0); }
 		30%           { transform: translateY(-6px); }
 	}
-	body.is-done .jump { opacity: 0; }
+	/* 淡出时整页一起消失：背景图、图标、Loading 文字同步过渡，不会一样一样消失 */
+	html, body { transition: opacity .4s ease; }
+	html.is-done, body.is-done { opacity: 0; }
 	@media (prefers-reduced-motion: reduce) {
 		.jump img, .load-text .dot { animation: none; }
 	}
@@ -102,6 +102,7 @@
 	function fadeOut() {
 		if (finished) return;
 		finished = true;
+		document.documentElement.classList.add("is-done");
 		document.body.classList.add("is-done");
 		setTimeout(function () { location.replace("/events/main#fresh"); }, 420);
 	}
