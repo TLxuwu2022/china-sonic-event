@@ -12,7 +12,7 @@ html { color-scheme: only light; }
    看起来像是「某一页整体偏右」。预留之后三页宽度一致。 */
 html{
 	scrollbar-gutter: stable;
-	background-color: #FFFFFF;   /* 根元素也铺底色，避免跳转首帧白闪 */
+	background-color: #7b9ec9;   /* 根元素也铺底色，避免跳转首帧白闪 */
 }
 @supports not (scrollbar-gutter: stable){
 	html{ overflow-y: scroll; }
@@ -27,12 +27,28 @@ body{
 	min-height: 100vh;
 }
 
-/* 背景改成纯白（原来那张星星图已去掉） */
+/* 背景图放在一个固定定位的图层里：
+   它只跟着视口走，不会被页面高度拉长，也不会随内容滚动。 */
+body::before{
+	content: "";
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-image: url("pictures/bg-page.jpg");
+	background-size: cover;
+	background-position: center center;
+	background-repeat: no-repeat;
+	z-index: -1;
+	pointer-events: none;
+}
+
 /* 内容较少时让页脚留在视口底部；有内容时位置与原版一致 */
 #event-list{ flex: 1 0 auto; }
 
 .title{
-	background-color: #e5e5e5;
+	background-color: #FFFFFF;   /* 页头底色 */
 	border: 1px solid gray;
 	display: flex;
 	flex-direction: row;
