@@ -260,7 +260,7 @@ body::before{
 }
 
 /* ===== 回到顶部按钮（右下角，下拉后出现） =====
-   按钮外观由 pictures/arrow.png 自己提供，
+   按钮外观由 pictures/arrow.webp 自己提供，
    这里只负责定位、尺寸和显示/隐藏。 */
 .to-top{
 	position: fixed;
