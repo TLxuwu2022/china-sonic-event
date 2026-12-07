@@ -1,7 +1,7 @@
 /* ============================================================
    中国索尼克线下活动情报 —— 公共样式
    标题条、蓝色渐变内容框、固定侧边按钮、黑色页脚沿用原版；
-   页面背景改为纯色 #7b9ec9。
+   页面背景改为纯色 #FFFFFF。
    ============================================================ */
 
 /* 只支持浅色，屏蔽手机深色模式自动反色 */
@@ -12,7 +12,7 @@ html { color-scheme: only light; }
    看起来像是「某一页整体偏右」。预留之后三页宽度一致。 */
 html{
 	scrollbar-gutter: stable;
-	background-color: #7b9ec9;   /* 根元素也铺底色，避免跳转首帧白闪 */
+	background-color: #FFFFFF;   /* 根元素也铺底色，避免跳转首帧白闪 */
 }
 @supports not (scrollbar-gutter: stable){
 	html{ overflow-y: scroll; }
@@ -27,24 +27,7 @@ body{
 	min-height: 100vh;
 }
 
-/* 背景图放在一个固定定位的图层里：
-   它只跟着视口走，不会被页面高度拉长，也不会随内容滚动。
-   （直接给 body 设 background 时，长页面会把 cover 撑开，手机上尤其明显） */
-body::before{
-	content: "";
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background-image: url("pictures/bg-page.jpg");
-	background-size: cover;
-	background-position: center center;
-	background-repeat: no-repeat;
-	z-index: -1;
-	pointer-events: none;
-}
-
+/* 背景改成纯白（原来那张星星图已去掉） */
 /* 内容较少时让页脚留在视口底部；有内容时位置与原版一致 */
 #event-list{ flex: 1 0 auto; }
 
@@ -64,7 +47,7 @@ body::before{
 }
 .main{
 	padding: 20px 20px;
-	background: linear-gradient(135deg, #c7d6e8, #7b9ec9);
+	background: linear-gradient(135deg, #c7d6e8, #FFFFFF);
 	border: 4px solid #052881;
 	width: 960px;                   /* 固定标准宽度 */
 	max-width: calc(100% - 40px);   /* 窄屏自动收缩，两侧各留 20px */
