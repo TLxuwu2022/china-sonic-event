@@ -79,12 +79,40 @@
 	<p class="load-text">Loading<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></p>
 </div>
 <script>
-	setTimeout(function () {
-		document.body.classList.add("is-done");
-		
+/* 等主页需要的资源都下载完再淡出跳转，这样进去时是「已经准备好」的页面，
+   不会出现骨架先出来、图片一张张蹦的情况。最多等 5 秒，避免网络差时一直卡着。 */
+(function () {
+	var assets = [
+		"/style.css",
+		"/js/app.js",
+		"/data/events.js",
+		"/pictures/title.webp",
+		"/pictures/button2.webp",
+		"/pictures/button3.webp",
+		"/pictures/bg-page.webp",
+		"/pictures/sonic.webp"
+	];
 
-		setTimeout(function () { location.replace("/events/main#fresh"); }, 380);
-	}, 1000);
+	var finished = false;
+
+	function go() {
+		if (finished) return;
+		finished = true;
+		document.body.classList.add("is-done");
+		setTimeout(function () { location.replace("/events/main#fresh"); }, 420);
+	}
+
+	var pending = assets.length;
+	assets.forEach(function (url) {
+		fetch(url)
+			.then(function (r) { return r.blob(); })
+			.then(function () { if (--pending <= 0) go(); })
+			.catch(function () { if (--pending <= 0) go(); });
+	});
+
+	// 兜底：网络太慢也别让人一直盯着
+	setTimeout(go, 5000);
+})();
 </script>
 </body>
 </html>
